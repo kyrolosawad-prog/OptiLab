@@ -1,0 +1,543 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #10141d;
+    color: #e8edf5;
+}
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+
+/* sidebar, made using generated help from Claude */
+
+.sidebar {
+    width: 250px;
+    background: #171e2b;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #293347;
+}
+
+.logo {
+    color: #60a5fa;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.sidebar-description {
+    font-size: 12px;
+    color: #8995a9;
+    margin-bottom: 40px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nav-button {
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #aab5c6;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.nav-button:hover,
+.nav-button.active {
+    background: #26364e;
+    color: #60a5fa;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    color: #738198;
+    font-size: 12px;
+}
+
+
+/* main content */
+
+.main-content {
+    flex: 1;
+    padding: 35px;
+    max-width: 1500px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.topbar h2 {
+    margin-bottom: 8px;
+}
+
+.topbar p,
+.description {
+    color: #929eb0;
+}
+
+.status {
+    color: #4ade80;
+    background: #183b30;
+    padding: 9px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+
+/* lab sections */
+
+.lab-section {
+    display: none;
+}
+
+.lab-section.active {
+    display: block;
+}
+
+.lab-section > h2 {
+    margin-bottom: 10px;
+}
+
+.description {
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+
+/* panels, input utlized generated help from Claude */
+
+.panel {
+    background: #1a2230;
+    border: 1px solid #2b3547;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.panel h3 {
+    margin-bottom: 20px;
+    font-size: 17px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    color: #aeb9c9;
+    margin-bottom: 9px;
+}
+
+input,
+select {
+    width: 100%;
+    background: #111925;
+    color: white;
+    border: 1px solid #364358;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 20px;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: #60a5fa;
+}
+
+.input-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+
+/* buttons */
+
+.primary-button {
+    padding: 13px 20px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.primary-button:hover {
+    background: #3b82f6;
+}
+
+.primary-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+
+/* results */
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.result-card {
+    background: #1a2230;
+    border: 1px solid #2b3547;
+    border-radius: 10px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.result-card span {
+    display: block;
+    font-size: 12px;
+    color: #929eb0;
+    margin-bottom: 13px;
+}
+
+.result-card h3 {
+    color: #60a5fa;
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+
+/* graphs */
+
+.plot {
+    width: 100%;
+    min-height: 400px;
+}
+
+.formula {
+    color: #60a5fa;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+#gradient-status,
+#lagrange-explanation {
+    color: #aeb9c9;
+    line-height: 1.8;
+}
+
+
+/* responsiveness, used generated help from Claude */
+
+@media (max-width: 900px) {
+
+    .sidebar {
+        width: 190px;
+    }
+
+    .results-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .app-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+
+    .input-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .results-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .topbar {
+        gap: 15px;
+    }
+
+}
+
+
+
+/* status pill turns red when the input has a problem */
+
+.status.error {
+    color: #f87171;
+    background: #3b1a1f;
+}
+
+
+/* the "type your function" bar */
+
+.function-bar {
+    border-color: #2f4a78;
+}
+
+.function-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.function-row input {
+    margin-bottom: 0;
+    font-family: "Courier New", monospace;
+    font-size: 18px;
+}
+
+.f-label {
+    white-space: nowrap;
+    font-size: 18px;
+    color: #60a5fa;
+    margin-bottom: 0;
+}
+
+.example-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.example-row label {
+    white-space: nowrap;
+    margin-bottom: 0;
+}
+
+.example-row select {
+    margin-bottom: 0;
+}
+
+
+/* live preview of what was typed */
+
+.preview {
+    min-height: 28px;
+    margin-bottom: 14px;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.preview.ok {
+    color: #e8edf5;
+}
+
+.preview.bad {
+    color: #f87171;
+}
+
+
+/* friendly error message instead of a pop-up */
+
+.error-banner {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: #3b1a1f;
+    border: 1px solid #7f2a33;
+    border-radius: 8px;
+    color: #fca5a5;
+    line-height: 1.5;
+}
+
+.error-banner[hidden] {
+    display: none;
+}
+
+
+/* small explanation texts */
+
+.hint {
+    color: #8995a9;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.explanation {
+    color: #c5cfdd;
+    line-height: 1.8;
+}
+
+.results-for {
+    color: #8995a9;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.results-for:empty {
+    display: none;
+}
+
+.orange {
+    color: #f97316;
+    font-weight: bold;
+}
+
+.white {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+
+/* collapsible help, used generated help from Claude */
+
+.help {
+    background: #151c29;
+    border: 1px solid #2b3547;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    color: #aeb9c9;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.help summary {
+    cursor: pointer;
+    color: #60a5fa;
+    font-weight: bold;
+}
+
+.help p,
+.help ul,
+.help table {
+    margin-top: 12px;
+}
+
+.help ul {
+    padding-left: 20px;
+}
+
+code {
+    background: #111925;
+    color: #93c5fd;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Courier New", monospace;
+}
+
+.help-table,
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.help-table th,
+.help-table td,
+.data-table th,
+.data-table td {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid #2b3547;
+}
+
+.help-table th,
+.data-table th {
+    color: #929eb0;
+    font-size: 12px;
+    font-weight: normal;
+}
+
+.data-table[hidden] {
+    display: none;
+}
+
+.data-table .kind {
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.kind-minimum { color: #4ade80; }
+.kind-maximum { color: #f87171; }
+.kind-saddle  { color: #facc15; }
+.kind-unclear { color: #94a3b8; }
+
+
+/* formulas */
+/* the following lines of code utilized online research and Claude */
+
+.formula-list > div {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid #263044;
+    overflow-x: auto;
+}
+
+.formula-list .label {
+    min-width: 90px;
+    font-size: 12px;
+    color: #929eb0;
+}
+
+.math-block {
+    margin-top: 10px;
+    padding: 6px 14px;
+    background: #111925;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.math-block > div {
+    padding: 4px 0;
+}
+
+.steps {
+    padding-left: 20px;
+    line-height: 1.8;
+    color: #c5cfdd;
+}
+
+.steps li {
+    margin-bottom: 10px;
+}
+
+p.formula {
+    font-family: "Courier New", monospace;
+}
+
+
+@media (max-width: 650px) {
+
+    .function-row,
+    .example-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+}

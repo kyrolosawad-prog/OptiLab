@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OptiLab | Optimization Laboratory</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Plotly draws the graphs. KaTeX draws nice maths like x² (the page still works without it). -->
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <h1 class="logo">OptiLab</h1>
+        <p class="sidebar-description">Mathematical Optimization Laboratory</p>
+
+        <nav>
+            <button class="nav-button active" data-target="explorer">1 · Function Explorer</button>
+            <button class="nav-button" data-target="monte-carlo">2 · Monte Carlo Lab</button>
+            <button class="nav-button" data-target="lagrange">3 · Lagrange Multipliers</button>
+        </nav>
+
+        <div class="sidebar-footer">CS50 Final Project</div>
+    </aside>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Optimization Workspace</h2>
+                <p>Type any function. Explore it. Optimize it.</p>
+            </div>
+            <span id="status-pill" class="status">Kyrolos Awad's Project!</span>
+        </header>
+
+
+        <!-- ===== the function (shared by all three tools) ===== -->
+
+        <section class="panel function-bar">
+
+            <h3>Step 1 · Type a function of x and y</h3>
+
+            <div class="function-row">
+                <label for="function-input" class="f-label">f(x, y) =</label>
+                <input id="function-input" type="text" value="x^2 + y^2"
+                       spellcheck="false" autocomplete="off" maxlength="200">
+            </div>
+
+            <div class="example-row">
+                <label for="example-select">Or pick an example:</label>
+                <select id="example-select">
+                    <option value="">Choose an example…</option>
+                    {% for example in examples %}
+                        <option value="{{ example.formula }}">{{ example.name }}: {{ example.formula }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <p id="function-preview" class="preview" aria-live="polite"></p>
+
+            <details class="help">
+                <summary>How do I type a function?</summary>
+
+                <p>Use <code>x</code> and <code>y</code> as the variables. You can write multiplication
+                with a space or without a symbol (<code>3xy</code> means 3·x·y).</p>
+
+                <table class="help-table">
+                    <tr><th>You want</th><th>Type</th></tr>
+                    <tr><td>x squared</td><td><code>x^2</code></td></tr>
+                    <tr><td>3 times x times y</td><td><code>3*x*y</code> or <code>3xy</code></td></tr>
+                    <tr><td>Square root</td><td><code>sqrt(x^2 + y^2)</code></td></tr>
+                    <tr><td>e to a power</td><td><code>e^(-x^2 - y^2)</code> or <code>exp(-x^2 - y^2)</code></td></tr>
+                    <tr><td>Sine and cosine</td><td><code>sin(x) + cos(y)</code></td></tr>
+                    <tr><td>Absolute value</td><td><code>abs(x)</code></td></tr>
+                    <tr><td>Natural log</td><td><code>ln(x)</code> (or <code>log(x)</code>)</td></tr>
+                    <tr><td>Pi</td><td><code>pi</code></td></tr>
+                </table>
+
+                <p>Always put the input of a function in brackets: <code>sin(x)</code>, not <code>sin x</code>.
+                Functions available: sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, exp, ln, log, log10, sqrt, abs.</p>
+            </details>
+
+        </section>
+
+
+        <!-- function explorer (using Claude for parts as mentioned in app.js, while the descriptions were personally written) -->
+
+        <section id="explorer" class="lab-section active" data-run="explore-button">
+
+            <h2>Function Explorer</h2>
+
+            <p class="description">
+                A function like f(x, y) is a landscape: x and y say where you stand and f says how high the ground is.
+                Pick a spot and this tool tells you how steep the ground is and which way it slopes.
+            </p>
+
+            <div class="panel">
+
+                <h3>Step 2 · Choose where to look</h3>
+
+                <div class="input-grid">
+                    <div>
+                        <label for="explore-x">X coordinate</label>
+                        <input id="explore-x" type="number" value="2" step="any">
+                    </div>
+
+                    <div>
+                        <label for="explore-y">Y coordinate</label>
+                        <input id="explore-y" type="number" value="1" step="any">
+                    </div>
+
+                    <div>
+                        <label for="direction-x">Direction X</label>
+                        <input id="direction-x" type="number" value="1" step="any">
+                    </div>
+
+                    <div>
+                        <label for="direction-y">Direction Y</label>
+                        <input id="direction-y" type="number" value="0" step="any">
+                    </div>
+
+                    <div>
+                        <label for="range-min">Graph range: smallest</label>
+                        <input id="range-min" type="number" value="-5" step="any">
+                    </div>
+
+                    <div>
+                        <label for="range-max">Graph range: largest</label>
+                        <input id="range-max" type="number" value="5" step="any">
+                    </div>
+                </div>
+
+                <p class="hint">
+                    The <strong>direction</strong> is the way you want to walk, for example (1, 0) is "straight along x".
+                    It doesn't need to have length 1. The <strong>graph range</strong> sets how much of the landscape is drawn
+                    (and where critical points are searched).
+                </p>
+
+                <button id="explore-button" class="primary-button">Analyze Function</button>
+
+                <div id="explorer-error" class="error-banner" role="alert" hidden></div>
+            </div>
+
+            <p id="explorer-for" class="results-for"></p>
+
+            <div class="results-grid">
+                <div class="result-card">
+                    <span>Function Value f(x, y)</span>
+                    <h3 id="function-value">--</h3>
+                </div>
+                <div class="result-card">
+                    <span>Partial Derivative ∂f/∂x</span>
+                    <h3 id="partial-x">--</h3>
+                </div>
+                <div class="result-card">
+                    <span>Partial Derivative ∂f/∂y</span>
+                    <h3 id="partial-y">--</h3>
+                </div>
+                <div class="result-card">
+                    <span>Directional Derivative</span>
+                    <h3 id="directional">--</h3>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>What does this mean?</h3>
+                <p id="explore-explanation" class="explanation">Run an analysis to see a plain-English explanation.</p>
+                <p id="gradient-output" class="formula">∇f = --</p>
+            </div>
+
+            <div class="panel">
+                <h3>Formulas</h3>
+                <div class="formula-list">
+                    <div><span class="label">Function</span> <span id="formula-f" class="math"></span></div>
+                    <div><span class="label">Slope in x</span> <span id="formula-fx" class="math"></span></div>
+                    <div><span class="label">Slope in y</span> <span id="formula-fy" class="math"></span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Critical Points (where the ground is flat)</h3>
+                <p id="critical-note" class="explanation">Run an analysis to search for critical points.</p>
+                <table id="critical-table" class="data-table" hidden>
+                    <thead><tr><th>Type</th><th>x</th><th>y</th><th>f(x, y)</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="panel">
+                <h3>3D Function Surface</h3>
+                <div id="surface-plot" class="plot"></div>
+            </div>
+
+            <div class="panel">
+                <h3>Contour Plot</h3>
+                <p class="hint">Contour lines connect points of equal height, like the lines on a hiking map.
+                    <span class="orange">Orange arrow</span> = gradient (steepest way up).
+                    <span class="white">White arrow</span> = the direction you chose.</p>
+                <div id="contour-plot" class="plot"></div>
+            </div>
+
+            <details class="help">
+                <summary>Quick glossary</summary>
+                <ul>
+                    <li><strong>Partial derivative:</strong> how fast f changes if you move only along x (or only along y).</li>
+                    <li><strong>Gradient ∇f:</strong> an arrow made from both partial derivatives. It points straight uphill.</li>
+                    <li><strong>Directional derivative:</strong> how fast f changes if you walk in the direction you chose.</li>
+                    <li><strong>Critical point:</strong> a flat spot (gradient = 0). It is a <em>minimum</em> (valley bottom),
+                        a <em>maximum</em> (hill top) or a <em>saddle</em> (a mountain pass).</li>
+                </ul>
+            </details>
+
+        </section>
+
+
+        <!-- monte carlo, very similar process to function explorer tab  -->
+
+        <section id="monte-carlo" class="lab-section" data-run="monte-carlo-button">
+
+            <h2>Monte Carlo Laboratory</h2>
+
+            <p class="description">
+                Instead of using calculus, throw random darts at the landscape and keep the lowest point you hit.
+                With more darts you get closer to the true lowest point. It works on almost any function, even messy ones.
+            </p>
+
+            <div class="panel">
+
+                <h3>Simulation Configuration</h3>
+
+                <div class="input-grid">
+                    <div>
+                        <label for="samples">Number of random points</label>
+                        <input id="samples" type="number" value="10000" min="1" max="100000">
+                    </div>
+
+                    <div>
+                        <label for="seed">Random seed</label>
+                        <input id="seed" type="number" value="42" step="1">
+                    </div>
+
+                    <div>
+                        <label for="lower-bound">Lower bound (for x and y)</label>
+                        <input id="lower-bound" type="number" value="-5" step="any">
+                    </div>
+
+                    <div>
+                        <label for="upper-bound">Upper bound (for x and y)</label>
+                        <input id="upper-bound" type="number" value="5" step="any">
+                    </div>
+                </div>
+
+                <p class="hint">
+                    Random points are picked inside a square from the lower to the upper bound.
+                    Using the same seed gives the same "random" points every time; change it to get a new set.
+                    You can use up to 100,000 points.
+                </p>
+
+                <button id="monte-carlo-button" class="primary-button">Run Monte Carlo Simulation</button>
+
+                <div id="monte-carlo-error" class="error-banner" role="alert" hidden></div>
+            </div>
+
+            <p id="monte-carlo-for" class="results-for"></p>
+
+            <div class="results-grid">
+                <div class="result-card">
+                    <span>Estimated Minimum</span>
+                    <h3 id="mc-minimum">--</h3>
+                </div>
+                <div class="result-card">
+                    <span>Best X</span>
+                    <h3 id="mc-x">--</h3>
+                </div>
+                <div class="result-card">
+                    <span>Best Y</span>
+                    <h3 id="mc-y">--</h3>
+                </div>
+                <div class="result-card">
+                    <span>Gap from calculus answer</span>
+                    <h3 id="mc-error">--</h3>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>What does this mean?</h3>
+                <p id="mc-explanation" class="explanation">Run the simulation to see a plain-English explanation.</p>
+            </div>
+
+            <div class="panel">
+                <h3>Random Sample Distribution</h3>
+                <p class="hint">Each dot is one random point, colored by the value of f (dark = low).</p>
+                <div id="mc-plot" class="plot"></div>
+            </div>
+
+            <div class="panel">
+                <h3>Convergence of Estimated Minimum</h3>
+                <p class="hint">Each step down is a new record low. The curve flattens as the search settles.</p>
+                <div id="mc-convergence" class="plot"></div>
+            </div>
+
+        </section>
+
+
+        <!-- lagrange multipliers  -->
+
+        <section id="lagrange" class="lab-section" data-run="lagrange-button">
+
+            <h2>Constrained Optimization</h2>
+
+            <p class="description">
+                What if you must stay on a path? For example "walk along the line x + y = 2".
+                Lagrange multipliers find the lowest and highest values of f <em>along that path</em>.
+                The path is described by an equation that you type.
+            </p>
+
+            <div class="panel">
+
+                <h3>Constraint Configuration</h3>
+
+                <p class="formula">Optimize f(x, y) from Step 1 while staying on the path below.</p>
+
+                <label for="constraint-input">Constraint (an equation with one = sign)</label>
+                <input id="constraint-input" type="text" value="x + y = 2"
+                       spellcheck="false" autocomplete="off" maxlength="200">
+
+                <label for="constraint-select">Or pick an example path</label>
+                <select id="constraint-select">
+                    <option value="">Choose an example…</option>
+                    {% for example in constraint_examples %}
+                        <option value="{{ example.constraint }}">{{ example.name }}: {{ example.constraint }}</option>
+                    {% endfor %}
+                </select>
+
+                <p id="constraint-preview" class="preview" aria-live="polite"></p>
+
+                <button id="lagrange-button" class="primary-button">Calculate Best Points</button>
+
+                <div id="lagrange-error" class="error-banner" role="alert" hidden></div>
+            </div>
+
+            <p id="lagrange-for" class="results-for"></p>
+
+            <div class="results-grid">
+                <div class="result-card">
+                    <span>Optimal X (lowest point)</span>
+                    <h3 id="lagrange-x">--</h3>
+                </div>
+                <div class="result-card">
+                    <span>Optimal Y (lowest point)</span>
+                    <h3 id="lagrange-y">--</h3>
+                </div>
+                <div class="result-card">
+                    <span>Minimum Value</span>
+                    <h3 id="lagrange-value">--</h3>
+                </div>
+                <div class="result-card">
+                    <span>Lagrange Multiplier λ</span>
+                    <h3 id="lagrange-lambda">--</h3>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>What does this mean?</h3>
+                <p id="lagrange-explanation" class="explanation">Enter a constraint and calculate the result.</p>
+            </div>
+
+            <div class="panel">
+                <h3>The method, step by step</h3>
+                <ol class="steps">
+                    <li>Rewrite the path as g(x, y) = 0, then ask that the gradient of f points the same way as the
+                        gradient of g: ∇f = λ∇g. With your functions, that gives three equations:
+                        <div id="lagrange-steps" class="math-block">Calculate to see your equations.</div>
+                    </li>
+                    <li>Solve them for x, y and λ. Each solution is a candidate point.</li>
+                    <li>Compare the value of f at each candidate. The smallest is the minimum, the largest is the maximum.</li>
+                </ol>
+            </div>
+
+            <div class="panel">
+                <h3>All candidate points</h3>
+                <table id="lagrange-table" class="data-table" hidden>
+                    <thead><tr><th>Type</th><th>x</th><th>y</th><th>f(x, y)</th><th>λ</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+                <p id="lagrange-table-empty" class="explanation">No results yet.</p>
+            </div>
+
+            <div class="panel">
+                <h3>Constraint Visualization</h3>
+                <p class="hint">Colors show f. The white line is your constraint path. Stars are the best points.</p>
+                <div id="lagrange-plot" class="plot"></div>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+
+</body>
+</html>
